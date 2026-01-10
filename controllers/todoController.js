@@ -35,14 +35,22 @@ export const updateTodo = async (req, res) => {
 
   try {
     await pool.query(
-      "UPDATE todos SET title = $1, completed = $2 WHERE id = $3 AND user_id = $4",
+      `
+      UPDATE todos
+      SET
+        title = COALESCE($1, title),
+        completed = COALESCE($2, completed)
+      WHERE id = $3 AND user_id = $4
+      `,
       [title, completed, id, req.userId]
     );
+
     res.json({ message: "Todo updated" });
   } catch (err) {
     res.status(500).json(err);
   }
 };
+
 
 // DELETE todo
 export const deleteTodo = async (req, res) => {
